@@ -623,6 +623,11 @@ function unassignedCount(){
   let n=0; for(let i=0;i<N;i++) if(!byId(S.picks[i])) n++;
   return n;
 }
+function okToSkipAhead(idx){ // a drop past the clock records every pick in between as unassigned, so ask first
+  const n=idx-S.picks.length, T=S.cfg.teams;
+  if(n<1) return true;
+  return confirm(`${pickLabel(idx+1,T)} hasn't come up yet. Moving a player there leaves ${n===1?"1 pick":n+" picks"} unassigned, starting at ${pickLabel(S.picks.length+1,T)}, and the clock moves to the pick after it. Move him anyway?`);
+}
 let logDragFrom=null; // 0-based pick index being dragged from the pick log
 function movePickToTeam(from,t){ // reassign the player at pick index `from` to team t's earliest open pick
   const pl=byId(S.picks[from]);
@@ -631,6 +636,7 @@ function movePickToTeam(from,t){ // reassign the player at pick index `from` to 
   if(teamAtPick(from+1,T)===t){ toast(`${pl.name} is already on ${teamName(t)}.`); return; }
   const idx=nextOpenPickFor(t);
   if(idx===null){ toast(`${teamName(t)} has no open picks left.`); return; }
+  if(!okToSkipAhead(idx)) return;
   while(S.picks.length<=idx) S.picks.push(0);
   S.picks[idx]=S.picks[from];
   S.picks[from]=0; // leave the old slot unassigned so nothing shifts
@@ -915,7 +921,7 @@ function renderBoard(){
       e.preventDefault(); td.classList.remove("dragover");
       const from=dragFrom; dragFrom=null;
       const to=+td.dataset.pick;
-      if(from===null || from===to) return;
+      if(from===null || from===to || !okToSkipAhead(to-1)) return;
       while(S.picks.length<to) S.picks.push(0); // pad so a drop on a future slot lands exactly there
       const a=from-1, b=to-1;
       const moved=byId(S.picks[a]), disp=byId(S.picks[b]);
@@ -1060,7 +1066,10 @@ function boot(){
   $("#btnLoad").onclick=()=>$("#loadFile").click();
   $("#loadFile").onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
-    f.text().then(t=>{ try{ const d=JSON.parse(t); if(d.cfg&&d.players){ S=d; render(); toast("Draft loaded."); } else alert("Not a Draft War Room export."); }catch(err){ alert("Couldn't read that file."); } });
+    f.text().then(t=>{ try{ const d=JSON.parse(t); if(d.cfg&&d.players){
+      const had=(S.picks||[]).filter(id=>byId(id)).length;
+      if(had && !confirm(`Load this file? It replaces the draft on screen, which has ${had===1?"1 pick":had+" picks"}. Export that one first if you want to keep it.`)) return;
+      S=d; editingPick=null; editPadFrom=null; render(); toast("Draft loaded."); } else alert("Not a Draft War Room export."); }catch(err){ alert("Couldn't read that file."); } });
     e.target.value="";
   };
   $("#btnImport").onclick=()=>$("#importModal").classList.add("open");
