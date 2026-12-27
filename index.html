@@ -370,6 +370,22 @@ function save(){
 // State can live in two places: localStorage (fast, this browser only) and the
 // #ffstate block embedded in the page itself when hosted as a Claude artifact
 // (durable, follows the artifact everywhere). Boot from whichever is newest.
+// Loaded state (localStorage, #ffstate, or an imported file) is untrusted: coerce
+// fields to the types the renderers expect and drop players with unknown positions.
+function sanitizeState(d){
+  if(!d || typeof d!=="object" || !d.cfg || typeof d.cfg!=="object" || !Array.isArray(d.players)) return null;
+  const num = (v,dflt) => (v==null || v==="" || !isFinite(Number(v))) ? dflt : Number(v);
+  const def = defaultState().cfg;
+  for(const k of ["teams","slot","qb","rb","wr","te","flex","k","dst","bn"]) d.cfg[k] = num(d.cfg[k], def[k]);
+  d.cfg.scoring = String(d.cfg.scoring || def.scoring);
+  d.cfg.names = Array.isArray(d.cfg.names) ? d.cfg.names.map(n=>String(n??"")) : [];
+  d.players = d.players.filter(p=>p && ["QB","RB","WR","TE","K","DST"].includes(p.pos)).map(p=>({...p,
+    id:num(p.id,0), name:String(p.name??""), team:String(p.team??""),
+    adp:num(p.adp,999), tier:num(p.tier,null), bye:num(p.bye,null)}));
+  d.picks = Array.isArray(d.picks) ? d.picks.map(id=>num(id,0)) : [];
+  d.viewTeam = num(d.viewTeam, null);
+  return d;
+}
 function load(){
   let local=null, embedded=null;
   try{ const raw = localStorage.getItem(LS_KEY); if(raw) local = JSON.parse(raw); }catch(e){}
@@ -377,9 +393,8 @@ function load(){
     const n = document.getElementById("ffstate");
     if(n && n.textContent.trim()) embedded = JSON.parse(n.textContent);
   }catch(e){}
-  const valid = d => d && d.cfg && d.players;
-  if(!valid(local)) local=null;
-  if(!valid(embedded)) embedded=null;
+  local = sanitizeState(local);
+  embedded = sanitizeState(embedded);
   const best = !local ? embedded : !embedded ? local :
     ((local.savedAt||0) >= (embedded.savedAt||0) ? local : embedded);
   if(best){ S = best; return true; }
@@ -1066,7 +1081,7 @@ function boot(){
   $("#btnLoad").onclick=()=>$("#loadFile").click();
   $("#loadFile").onchange=e=>{
     const f=e.target.files[0]; if(!f) return;
-    f.text().then(t=>{ try{ const d=JSON.parse(t); if(d.cfg&&d.players){
+    f.text().then(t=>{ try{ const d=sanitizeState(JSON.parse(t)); if(d){
       const had=(S.picks||[]).filter(id=>byId(id)).length;
       if(had && !confirm(`Load this file? It replaces the draft on screen, which has ${had===1?"1 pick":had+" picks"}. Export that one first if you want to keep it.`)) return;
       S=d; editingPick=null; editPadFrom=null; render(); toast("Draft loaded."); } else alert("Not a Draft War Room export."); }catch(err){ alert("Couldn't read that file."); } });
