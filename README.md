@@ -33,3 +33,13 @@ python3 -m http.server 8000
 ```
 
 Or point GitHub Pages / Vercel at this repository and it works as-is.
+
+## Tests
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+GitHub Actions runs the same Playwright suite on push and pull request. The tests cover saved-state sanitizing (XSS-safe strings, clamped league sizes) and JSON/CSV import.

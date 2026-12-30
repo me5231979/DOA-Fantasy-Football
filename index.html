@@ -21,10 +21,13 @@ button.primary{background:var(--accent2);border-color:var(--accent2);color:#fff;
 button.primary:hover{background:var(--accent)}
 button.danger{color:var(--danger)}
 button.small{padding:2px 8px;font-size:12px}
-input,select{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
-input:focus,select:focus{outline:none;border-color:var(--accent)}
+input,select,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1{font-size:18px;letter-spacing:.02em}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:8px}
+h2.modalTitle{font-size:18px;letter-spacing:.02em;text-transform:none;color:var(--text);margin-bottom:4px}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .pos{display:inline-block;min-width:34px;text-align:center;font-size:11px;font-weight:700;border-radius:4px;padding:1px 5px;color:#0d1117}
 .pos.QB{background:var(--qb)} .pos.RB{background:var(--rb)} .pos.WR{background:var(--wr)}
 .pos.TE{background:var(--te)} .pos.K{background:var(--k)} .pos.DST{background:var(--dst)}
@@ -104,8 +107,9 @@ tr.playerRow:hover{background:#1b2331}
 .cQB{background:var(--qb)}.cRB{background:var(--rb)}.cWR{background:var(--wr)}.cTE{background:var(--te)}.cK{background:var(--k)}.cDST{background:var(--dst)}
 
 /* modal */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:50}
-.modal.open{display:flex}
+dialog.modal{border:none;padding:30px 12px;background:transparent;max-width:none;max-height:none;width:100%;height:100%;color:inherit}
+dialog.modal::backdrop{background:rgba(0,0,0,.65)}
+dialog.modal[open]{display:flex;align-items:flex-start;justify-content:center;overflow:auto}
 .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-width:640px;width:100%}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:10px 0}
 .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin-bottom:3px}
@@ -152,6 +156,7 @@ tr.playerRow:hover{background:#1b2331}
   <div class="panel" id="centerCol">
     <h2>Available players</h2>
     <div id="filters">
+      <label class="srOnly" for="search">Search player or team</label>
       <input id="search" type="search" placeholder="Search player / team…">
       <button class="posf small active" data-pos="ALL">All</button>
       <button class="posf small" data-pos="QB">QB</button>
@@ -179,27 +184,27 @@ tr.playerRow:hover{background:#1b2331}
 </main>
 
 <!-- Setup / settings modal -->
-<div class="modal" id="setupModal">
+<dialog class="modal" id="setupModal" aria-labelledby="setupTitle">
   <div class="box">
-    <h1 style="margin-bottom:4px">League setup</h1>
+    <h2 class="modalTitle" id="setupTitle">League setup</h2>
     <p class="note">Everything is stored locally in your browser — record every pick as your draft happens and the recommendations update live.</p>
     <div class="grid2">
-      <div class="field"><label>Teams</label><select id="cfgTeams"></select></div>
-      <div class="field"><label>Your draft slot</label><select id="cfgSlot"></select></div>
-      <div class="field"><label>Scoring</label>
+      <div class="field"><label for="cfgTeams">Teams</label><select id="cfgTeams"></select></div>
+      <div class="field"><label for="cfgSlot">Your draft slot</label><select id="cfgSlot"></select></div>
+      <div class="field"><label for="cfgScoring">Scoring</label>
         <select id="cfgScoring"><option value="ppr">PPR</option><option value="half">Half-PPR</option><option value="std">Standard</option></select>
       </div>
     </div>
     <h2 style="margin-top:8px">Starting lineup</h2>
     <div class="grid2">
-      <div class="field"><label>QB</label><input id="cfgQB" type="number" min="0" max="3" value="1"></div>
-      <div class="field"><label>RB</label><input id="cfgRB" type="number" min="0" max="4" value="2"></div>
-      <div class="field"><label>WR</label><input id="cfgWR" type="number" min="0" max="4" value="2"></div>
-      <div class="field"><label>TE</label><input id="cfgTE" type="number" min="0" max="2" value="1"></div>
-      <div class="field"><label>FLEX (R/W/T)</label><input id="cfgFLEX" type="number" min="0" max="3" value="1"></div>
-      <div class="field"><label>K</label><input id="cfgK" type="number" min="0" max="1" value="1"></div>
-      <div class="field"><label>DST</label><input id="cfgDST" type="number" min="0" max="1" value="1"></div>
-      <div class="field"><label>Bench</label><input id="cfgBN" type="number" min="0" max="10" value="6"></div>
+      <div class="field"><label for="cfgQB">QB</label><input id="cfgQB" type="number" min="0" max="3" value="1"></div>
+      <div class="field"><label for="cfgRB">RB</label><input id="cfgRB" type="number" min="0" max="4" value="2"></div>
+      <div class="field"><label for="cfgWR">WR</label><input id="cfgWR" type="number" min="0" max="4" value="2"></div>
+      <div class="field"><label for="cfgTE">TE</label><input id="cfgTE" type="number" min="0" max="2" value="1"></div>
+      <div class="field"><label for="cfgFLEX">FLEX (R/W/T)</label><input id="cfgFLEX" type="number" min="0" max="3" value="1"></div>
+      <div class="field"><label for="cfgK">K</label><input id="cfgK" type="number" min="0" max="1" value="1"></div>
+      <div class="field"><label for="cfgDST">DST</label><input id="cfgDST" type="number" min="0" max="1" value="1"></div>
+      <div class="field"><label for="cfgBN">Bench</label><input id="cfgBN" type="number" min="0" max="10" value="6"></div>
     </div>
     <h2 style="margin-top:8px">Team names (optional)</h2>
     <div id="teamNames"></div>
@@ -209,51 +214,53 @@ tr.playerRow:hover{background:#1b2331}
       <button id="setupSave" class="primary">Start / save</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Draft board modal -->
-<div class="modal" id="boardModal">
+<dialog class="modal" id="boardModal" aria-labelledby="boardTitle">
   <div class="box" style="max-width:96vw">
-    <h1 style="margin-bottom:10px">Draft board</h1>
+    <h2 class="modalTitle" id="boardTitle" style="margin-bottom:10px">Draft board</h2>
     <p class="note" style="margin:0 0 10px">Click any slot — filled or empty — to assign or fix that pick.</p>
     <div id="boardWrap"></div>
     <div class="actions"><button id="boardClose" class="primary">Close</button></div>
   </div>
-</div>
+</dialog>
 
 <!-- CSV import modal -->
-<div class="modal" id="importModal">
+<dialog class="modal" id="importModal" aria-labelledby="importTitle">
   <div class="box">
-    <h1>Import rankings (CSV)</h1>
+    <h2 class="modalTitle" id="importTitle">Import rankings (CSV)</h2>
     <p class="note">Paste or upload a CSV with at least <b>player name</b> and <b>position</b> columns; <b>rank/ADP</b>, <b>team</b> and <b>tier</b> are picked up when present. FantasyPros “Download CSV” exports work as-is. This replaces the player pool; already-drafted players are re-matched by name.</p>
-    <p style="margin:10px 0"><input type="file" id="csvFile" accept=".csv,text/csv"></p>
+    <p style="margin:10px 0"><label for="csvFile">CSV file</label><br><input type="file" id="csvFile" accept=".csv,text/csv"></p>
+    <label for="csvText">CSV text</label>
     <textarea id="csvText" style="width:100%;height:180px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace" placeholder='"RK","TIERS","PLAYER NAME","TEAM","POS","BYE WEEK"...'></textarea>
     <div class="actions">
       <button id="importCancel">Cancel</button>
       <button id="importGo" class="primary">Import</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Add player modal -->
-<div class="modal" id="addModal">
+<dialog class="modal" id="addModal" aria-labelledby="addTitle">
   <div class="box" style="max-width:420px">
-    <h1>Add player</h1>
+    <h2 class="modalTitle" id="addTitle">Add player</h2>
     <div class="grid2">
-      <div class="field" style="grid-column:1/-1"><label>Name</label><input id="addName"></div>
-      <div class="field"><label>Position</label>
+      <div class="field" style="grid-column:1/-1"><label for="addName">Name</label><input id="addName"></div>
+      <div class="field"><label for="addPos">Position</label>
         <select id="addPos"><option>QB</option><option>RB</option><option>WR</option><option>TE</option><option>K</option><option>DST</option></select></div>
-      <div class="field"><label>Team</label><input id="addTeam" maxlength="4" placeholder="FA"></div>
-      <div class="field"><label>ADP / rank</label><input id="addAdp" type="number" min="1" value="250"></div>
+      <div class="field"><label for="addTeam">Team</label><input id="addTeam" maxlength="4" placeholder="FA"></div>
+      <div class="field"><label for="addAdp">ADP / rank</label><input id="addAdp" type="number" min="1" value="250"></div>
     </div>
     <div class="actions">
       <button id="addCancel">Cancel</button>
       <button id="addGo" class="primary">Add</button>
     </div>
   </div>
-</div>
+</dialog>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<label class="srOnly" for="loadFile">Load draft JSON</label>
 <input type="file" id="loadFile" accept=".json,application/json" style="display:none">
 
 <script id="ffstate" type="application/json"></script>
@@ -371,20 +378,58 @@ function save(){
 // #ffstate block embedded in the page itself when hosted as a Claude artifact
 // (durable, follows the artifact everywhere). Boot from whichever is newest.
 // Loaded state (localStorage, #ffstate, or an imported file) is untrusted: coerce
-// fields to the types the renderers expect and drop players with unknown positions.
+// fields to the types the renderers expect, drop players with unknown positions,
+// and clamp league sizes so a crafted save cannot freeze the tab.
+const POS_OK = ["QB","RB","WR","TE","K","DST"];
+const SCORE_OK = ["ppr","half","std"];
+const LINEUP_MAX = {qb:3, rb:4, wr:4, te:2, flex:3, k:1, dst:1, bn:10};
+const MAX_PLAYERS = 2000;
+const MAX_NAME = 80;
+const MAX_TEAM = 8;
+const MAX_TEAM_NAME = 40;
+function clampInt(v, min, max, dflt){
+  if(v==null || v==="" || !isFinite(Number(v))) return dflt;
+  return Math.min(max, Math.max(min, Math.round(Number(v))));
+}
+function clampNum(v, min, max, dflt){
+  if(v==null || v==="" || !isFinite(Number(v))) return dflt;
+  return Math.min(max, Math.max(min, Number(v)));
+}
+function clipStr(v, max){ return String(v??"").slice(0, max); }
+function byeOrNull(v){
+  if(v==null || v==="" || !isFinite(Number(v))) return null;
+  const n=Math.round(Number(v));
+  return n>=1 && n<=18 ? n : null;
+}
 function sanitizeState(d){
   if(!d || typeof d!=="object" || !d.cfg || typeof d.cfg!=="object" || !Array.isArray(d.players)) return null;
-  const num = (v,dflt) => (v==null || v==="" || !isFinite(Number(v))) ? dflt : Number(v);
   const def = defaultState().cfg;
-  for(const k of ["teams","slot","qb","rb","wr","te","flex","k","dst","bn"]) d.cfg[k] = num(d.cfg[k], def[k]);
-  d.cfg.scoring = String(d.cfg.scoring || def.scoring);
-  d.cfg.names = Array.isArray(d.cfg.names) ? d.cfg.names.map(n=>String(n??"")) : [];
-  d.players = d.players.filter(p=>p && ["QB","RB","WR","TE","K","DST"].includes(p.pos)).map(p=>({...p,
-    id:num(p.id,0), name:String(p.name??""), team:String(p.team??""),
-    adp:num(p.adp,999), tier:num(p.tier,null), bye:num(p.bye,null)}));
-  d.picks = Array.isArray(d.picks) ? d.picks.map(id=>num(id,0)) : [];
-  d.viewTeam = num(d.viewTeam, null);
-  return d;
+  const teams = clampInt(d.cfg.teams, 4, 16, def.teams);
+  const cfg = {
+    teams,
+    slot: clampInt(d.cfg.slot, 1, teams, Math.min(def.slot, teams)),
+    scoring: SCORE_OK.includes(String(d.cfg.scoring||"")) ? String(d.cfg.scoring) : def.scoring,
+    names: []
+  };
+  for(const k of Object.keys(LINEUP_MAX)) cfg[k] = clampInt(d.cfg[k], 0, LINEUP_MAX[k], def[k]);
+  const rawNames = Array.isArray(d.cfg.names) ? d.cfg.names : [];
+  for(let i=0;i<teams;i++) cfg.names.push(clipStr(rawNames[i], MAX_TEAM_NAME));
+  const players = d.players.slice(0, MAX_PLAYERS)
+    .filter(p=>p && POS_OK.includes(p.pos))
+    .map(p=>({
+      id: clampInt(p.id, 0, 1e9, 0),
+      name: clipStr(p.name, MAX_NAME),
+      pos: p.pos,
+      team: clipStr(p.team, MAX_TEAM),
+      adp: clampNum(p.adp, 0, 9999, 999),
+      tier: p.tier==null || p.tier==="" ? null : clampInt(p.tier, 0, 99, null),
+      bye: byeOrNull(p.bye)
+    }));
+  const maxPicks = totalPicks(cfg);
+  const picks = (Array.isArray(d.picks) ? d.picks : []).slice(0, maxPicks).map(id=>clampInt(id, 0, 1e9, 0));
+  let viewTeam = d.viewTeam==null || d.viewTeam==="" ? null : clampInt(d.viewTeam, 1, teams, null);
+  const savedAt = clampNum(d.savedAt, 0, 1e15, 0);
+  return {cfg, players, picks, viewTeam, started: !!d.started, savedAt};
 }
 function load(){
   let local=null, embedded=null;
@@ -423,7 +468,7 @@ function scheduleCloudSave(){
 }
 async function cloudSave(){
   if(!artifactNS || cloudBusy || !cloudDirty) return;
-  if(document.querySelector(".modal.open")){ // don't reload the page under an open dialog
+  if(document.querySelector("dialog.modal[open]")){ // don't reload the page under an open dialog
     clearTimeout(cloudTimer); cloudTimer=setTimeout(cloudSave, 5000); return;
   }
   cloudBusy = true; updateSaveState("saving");
@@ -606,6 +651,8 @@ function recommend(){
 
 /* =================== rendering =================== */
 const $ = s => document.querySelector(s);
+function openModal(sel){ const el=$(sel); if(el && !el.open) el.showModal(); }
+function closeModal(sel){ const el=$(sel); if(el && el.open) el.close(); }
 let posFilter="ALL";
 let editingPick=null; // index into S.picks while re-assigning a recorded pick
 let editPadFrom=null; // picks length before board-cell padding, to roll back on cancel
@@ -613,7 +660,7 @@ function editAt(pIdx){ // start editing pick index, padding with unassigned slot
   if(pIdx>=S.picks.length){ editPadFrom=S.picks.length; while(S.picks.length<=pIdx) S.picks.push(0); }
   else editPadFrom=null;
   editingPick=pIdx;
-  $("#boardModal").classList.remove("open");
+  closeModal("#boardModal");
   render();
 }
 function cancelEdit(){
@@ -677,7 +724,9 @@ function renderClock(){
       <span class="pickno" style="color:var(--gold)">✎ Editing pick ${pickLabel(editingPick+1,T)}</span>
       <span class="team">${esc(teamName(teamAtPick(editingPick+1,T)))}</span>
       <span class="meta">currently ${cur?esc(cur.name):"—"} — hit “Draft” on a player, or type a name:</span>
+      <label class="srOnly" for="editName">Player name</label>
       <input id="editName" placeholder="Type player name…" style="width:150px;padding:3px 8px">
+      <label class="srOnly" for="editPos">Position</label>
       <select id="editPos" style="padding:3px 6px">${["QB","RB","WR","TE","K","DST"].map(p=>`<option${cur&&cur.pos===p?" selected":""}>${p}</option>`).join("")}</select>
       <button id="editApply" class="small primary">Swap in</button>
       <button id="editClear" class="small" title="Keep the pick slot but remove the player — nothing shifts">⏭ Leave unassigned</button>
@@ -957,27 +1006,40 @@ function openSetup(){
     for(let n=1;n<=+selT.value;n++){ const o=document.createElement("option"); o.value=n; o.textContent=ordinal(n); selS.appendChild(o); }
     selS.value=Math.min(c.slot,+selT.value);
     const tn=$("#teamNames"); tn.innerHTML="";
-    for(let n=1;n<=+selT.value;n++){ const inp=document.createElement("input"); inp.placeholder="Team "+n+(n===+$("#cfgSlot").value?" (you)":""); inp.value=c.names[n-1]||""; inp.dataset.i=n-1; tn.appendChild(inp); }
+    for(let n=1;n<=+selT.value;n++){
+      const wrap=document.createElement("div"); wrap.className="field";
+      const lab=document.createElement("label"); lab.htmlFor="teamName"+n; lab.textContent="Team "+n+(n===+$("#cfgSlot").value?" (you)":"");
+      const inp=document.createElement("input"); inp.id="teamName"+n; inp.placeholder="Team "+n; inp.maxLength=MAX_TEAM_NAME; inp.value=c.names[n-1]||""; inp.dataset.i=n-1;
+      wrap.appendChild(lab); wrap.appendChild(inp); tn.appendChild(wrap);
+    }
   };
   selT.onchange=fillSlots; fillSlots();
   $("#cfgScoring").value=c.scoring;
   $("#cfgQB").value=c.qb;$("#cfgRB").value=c.rb;$("#cfgWR").value=c.wr;$("#cfgTE").value=c.te;
   $("#cfgFLEX").value=c.flex;$("#cfgK").value=c.k;$("#cfgDST").value=c.dst;$("#cfgBN").value=c.bn;
-  $("#setupModal").classList.add("open");
+  openModal("#setupModal");
 }
 function saveSetup(){
   const old=S.cfg;
+  const teams=clampInt($("#cfgTeams").value, 4, 16, old.teams);
   const c={
-    teams:+$("#cfgTeams").value, slot:+$("#cfgSlot").value, scoring:$("#cfgScoring").value,
-    qb:+$("#cfgQB").value, rb:+$("#cfgRB").value, wr:+$("#cfgWR").value, te:+$("#cfgTE").value,
-    flex:+$("#cfgFLEX").value, k:+$("#cfgK").value, dst:+$("#cfgDST").value, bn:+$("#cfgBN").value,
-    names:[...document.querySelectorAll("#teamNames input")].map(i=>i.value)
+    teams, slot:clampInt($("#cfgSlot").value, 1, teams, old.slot),
+    scoring: SCORE_OK.includes($("#cfgScoring").value) ? $("#cfgScoring").value : old.scoring,
+    qb:clampInt($("#cfgQB").value, 0, LINEUP_MAX.qb, old.qb),
+    rb:clampInt($("#cfgRB").value, 0, LINEUP_MAX.rb, old.rb),
+    wr:clampInt($("#cfgWR").value, 0, LINEUP_MAX.wr, old.wr),
+    te:clampInt($("#cfgTE").value, 0, LINEUP_MAX.te, old.te),
+    flex:clampInt($("#cfgFLEX").value, 0, LINEUP_MAX.flex, old.flex),
+    k:clampInt($("#cfgK").value, 0, LINEUP_MAX.k, old.k),
+    dst:clampInt($("#cfgDST").value, 0, LINEUP_MAX.dst, old.dst),
+    bn:clampInt($("#cfgBN").value, 0, LINEUP_MAX.bn, old.bn),
+    names:[...document.querySelectorAll("#teamNames input")].map(i=>clipStr(i.value, MAX_TEAM_NAME))
   };
   const structural = c.teams!==old.teams || totalRounds(c)!==totalRounds(old);
   if(structural && S.picks.length && !confirm("Team count / roster size changed — this restarts the draft (picks are cleared). Continue?")) return;
   if(structural) S.picks=[];
   S.cfg=c; S.started=true; S.viewTeam=Math.min(S.viewTeam||c.slot, c.teams);
-  $("#setupModal").classList.remove("open");
+  closeModal("#setupModal");
   render();
 }
 
@@ -1011,12 +1073,13 @@ function importCSV(text){
     if(pos==="DEF"||pos==="D/ST"||pos==="D") pos="DST";
     if(!["QB","RB","WR","TE","K","DST"].includes(pos)) continue;
     const adp = iRank>=0 ? parseFloat(row[iRank]) : NaN;
-    players.push({id:id++, name, pos, team:(iTeam>=0?(row[iTeam]||"").trim().toUpperCase():"")||"—",
-                  adp: isFinite(adp)? adp : players.length+1,
+    players.push({id:id++, name:clipStr(name, MAX_NAME), pos, team:clipStr((iTeam>=0?(row[iTeam]||"").trim().toUpperCase():"")||"—", MAX_TEAM),
+                  adp: isFinite(adp)? clampNum(adp, 0, 9999, players.length+1) : players.length+1,
                   tier: iTier>=0 ? (parseInt(row[iTier])||null) : null,
-                  bye: iBye>=0 ? (parseInt(row[iBye])||null) : null});
+                  bye: iBye>=0 ? byeOrNull(parseInt(row[iBye])) : null});
   }
   if(players.length<20){ alert("Only found "+players.length+" usable rows — check the CSV columns."); return; }
+  if(players.length>MAX_PLAYERS) players.length = MAX_PLAYERS;
   players.sort((a,b)=>a.adp-b.adp);
   // fill missing tiers: bucket by position rank
   const posSeen={};
@@ -1030,7 +1093,7 @@ function importCSV(text){
     return m.id;
   });
   toast(`Imported ${players.length} players.`);
-  $("#importModal").classList.remove("open");
+  closeModal("#importModal");
   render();
 }
 
@@ -1059,8 +1122,9 @@ function boot(){
   // Snapshot the served document before any JS mutates it — this is what
   // cloudSave republishes (with fresh state swapped into #ffstate).
   PRISTINE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-  document.querySelectorAll(".modal.open").forEach(m=>m.classList.remove("open"));
+  document.querySelectorAll("dialog.modal[open]").forEach(m=>m.close());
   if(!load()){ S=defaultState(); }
+  else { const clean=sanitizeState(S); if(clean) S=clean; }
   if(!S.players || !S.cfg){ S=defaultState(); }
   render();
   cloudDirty = false; // freshly booted state is what's already stored
@@ -1071,11 +1135,11 @@ function boot(){
   if(!S.started) openSetup();
 
   $("#btnSettings").onclick=openSetup;
-  $("#setupCancel").onclick=()=>{ if(S.started) $("#setupModal").classList.remove("open"); };
+  $("#setupCancel").onclick=()=>{ if(S.started) closeModal("#setupModal"); };
   $("#setupSave").onclick=saveSetup;
   $("#btnUndo").onclick=undo;
-  $("#btnBoard").onclick=()=>{ renderBoard(); $("#boardModal").classList.add("open"); };
-  $("#boardClose").onclick=()=>$("#boardModal").classList.remove("open");
+  $("#btnBoard").onclick=()=>{ renderBoard(); openModal("#boardModal"); };
+  $("#boardClose").onclick=()=>closeModal("#boardModal");
   $("#btnReset").onclick=()=>{ if(confirm("Clear all picks (player pool and settings are kept)?")){ S.picks=[]; editingPick=null; render(); toast("Draft reset."); } };
   $("#btnExport").onclick=exportJSON;
   $("#btnLoad").onclick=()=>$("#loadFile").click();
@@ -1087,20 +1151,20 @@ function boot(){
       S=d; editingPick=null; editPadFrom=null; render(); toast("Draft loaded."); } else alert("Not a Draft War Room export."); }catch(err){ alert("Couldn't read that file."); } });
     e.target.value="";
   };
-  $("#btnImport").onclick=()=>$("#importModal").classList.add("open");
-  $("#importCancel").onclick=()=>$("#importModal").classList.remove("open");
+  $("#btnImport").onclick=()=>openModal("#importModal");
+  $("#importCancel").onclick=()=>closeModal("#importModal");
   $("#importGo").onclick=()=>{
     const f=$("#csvFile").files[0];
     if(f) f.text().then(importCSV); else importCSV($("#csvText").value);
   };
-  $("#btnAddPlayer").onclick=()=>$("#addModal").classList.add("open");
-  $("#addCancel").onclick=()=>$("#addModal").classList.remove("open");
+  $("#btnAddPlayer").onclick=()=>openModal("#addModal");
+  $("#addCancel").onclick=()=>closeModal("#addModal");
   $("#addGo").onclick=()=>{
-    const name=$("#addName").value.trim(); if(!name){ alert("Name required."); return; }
+    const name=clipStr($("#addName").value.trim(), MAX_NAME); if(!name){ alert("Name required."); return; }
     const id=Math.max(0,...S.players.map(p=>p.id))+1;
-    const adp=+$("#addAdp").value||250;
-    S.players.push({id, name, pos:$("#addPos").value, team:($("#addTeam").value.trim().toUpperCase()||"FA"), adp, tier:9});
-    $("#addModal").classList.remove("open"); $("#addName").value="";
+    const adp=clampNum($("#addAdp").value, 1, 9999, 250);
+    S.players.push({id, name, pos:$("#addPos").value, team:clipStr($("#addTeam").value.trim().toUpperCase()||"FA", MAX_TEAM), adp, tier:9});
+    closeModal("#addModal"); $("#addName").value="";
     toast("Added "+name+".");
     render();
   };
@@ -1110,10 +1174,15 @@ function boot(){
     document.querySelectorAll(".posf").forEach(x=>x.classList.toggle("active",x===b));
     renderPlayers();
   });
-  // close modals on backdrop click (except first-run setup)
-  document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{
-    if(e.target===m && !(m.id==="setupModal" && !S.started)) m.classList.remove("open");
-  }));
+  // close modals on backdrop click or Escape (except first-run setup)
+  document.querySelectorAll("dialog.modal").forEach(m=>{
+    m.addEventListener("click",e=>{
+      if(e.target===m && !(m.id==="setupModal" && !S.started)) closeModal("#"+m.id);
+    });
+    m.addEventListener("cancel",e=>{
+      if(m.id==="setupModal" && !S.started) e.preventDefault();
+    });
+  });
 }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
